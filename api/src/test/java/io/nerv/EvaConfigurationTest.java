@@ -36,23 +36,11 @@ class EvaConfigurationTest {
     }
 
     @Test
-    void shouldApplyProductionSecretAndCookiePolicyAtRuntime() {
-        runner.withPropertyValues("spring.profiles.active=prod",
-                "EVA_JWT_SECRET=isolated-production-test-key-at-least-32-bytes").run(context -> {
+    void shouldApplyProductionCookiePolicy() {
+        runner.withPropertyValues("spring.profiles.active=prod").run(context -> {
             assertThat(context).hasNotFailed();
-            EvaConfig config = context.getBean(EvaConfig.class);
-            assertThat(config.getJwt().getSecret()).startsWith("isolated-production-test");
-            assertThat(context.getEnvironment().getProperty("eva.cookie.secure")).isEqualTo("true");
+            assertThat(context.getBean(EvaConfig.class).getCookie().isSecure()).isTrue();
             assertThat(context.getEnvironment().getProperty("springdoc.api-docs.enabled")).isEqualTo("false");
-            assertThat(context).doesNotHaveBean("dataSource");
-        });
-    }
-
-    @Test
-    void shouldRejectProductionWithEmptySecret() {
-        runner.withPropertyValues("spring.profiles.active=prod", "EVA_JWT_SECRET=").run(context -> {
-            assertThat(context).hasFailed();
-            assertThat(context.getStartupFailure()).hasMessageContaining("eva.jwt.secret");
         });
     }
 

@@ -1,15 +1,21 @@
 [versions]
-eva = "3.0.0"
+eva = "1.2.0.1"
 spring-dependency-management = "1.1.7"
 spring-boot = "4.2.0"
 springdoc = "3.2.1"
 flyway = "13.13.0"
+knife4j = "4.5.0"
+prometheus = "1.18.0"
 
 [libraries]
-eva-auth = { module = "org.pkaq:eva-web-auth", version.ref = "eva" }
+eva-auth-session = { module = "org.pkaq:eva-web-auth-session", version.ref = "eva" }
+eva-auth-jwt = { module = "org.pkaq:eva-web-auth-jwt", version.ref = "eva" }
 eva-system = { module = "org.pkaq:eva-web-sys-service", version.ref = "eva" }
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 spring-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
+knife4j-ui = { module = "com.github.xiaoymin:knife4j-openapi3-ui", version.ref = "knife4j" }
+prometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "prometheus" }
 spring-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }

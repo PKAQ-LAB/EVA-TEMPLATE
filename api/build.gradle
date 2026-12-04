@@ -2,8 +2,39 @@ plugins {
     alias(libs.plugins.spring.boot)
 }
 
-bootJar { mainClass = 'io.nerv.WebBooter' }
+def authProvider = providers.gradleProperty('evaAuth').getOrElse('session')
+if (!(authProvider in ['session', 'jwt'])) {
+    throw new GradleException('evaAuth 仅支持 session 或 jwt')
+}
+if (authProvider == 'jwt') {
+    layout.buildDirectory.set(layout.projectDirectory.dir('build/jwt'))
+}
+def otherAuthProvider = authProvider == 'jwt' ? 'session' : 'jwt'
+sourceSets.test.java.exclude("**/auth/${otherAuthProvider}/**")
+
+bootJar {
+    mainClass = 'io.nerv.WebBooter'
+    if (authProvider == 'jwt') {
+        archiveClassifier = 'jwt'
+    }
+}
 jar { enabled = false }
+
+// EVA 响应头读取宿主版本，只替换该标记，保留 Spring 运行时环境变量。
+tasks.named('processResources') {
+    def appVersion = project.version.toString()
+    inputs.property('applicationVersion', appVersion)
+    inputs.property('evaAuth', authProvider)
+    // 旧进销存脚本已归档，防止旧工作区残留文件进入 Flyway 扫描目录。
+    exclude('db/migration/V2__INIT_JXCDB.sql')
+    exclude("config/eva/auth-${otherAuthProvider}.yaml")
+    filesMatching("config/eva/auth-${authProvider}.yaml") {
+        name = 'auth.yaml'
+    }
+    filesMatching('application.yaml') {
+        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [applicationVersion: appVersion])
+    }
+}
 
 description = 'EVA 应用启动模板'
 
@@ -13,12 +44,17 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation libs.eva.auth,
-                   libs.eva.system,
+    implementation(authProvider == 'jwt' ? libs.eva.auth.jwt : libs.eva.auth.session)
+    implementation libs.eva.system,
                    libs.spring.actuator,
                    libs.springdoc,
+                   libs.knife4j.ui,
+                   libs.prometheus,
                    libs.flyway.postgresql
     runtimeOnly libs.postgresql
+    if (project.hasProperty('dev')) {
+        runtimeOnly libs.spring.devtools
+    }
     testImplementation libs.spring.test
     testRuntimeOnly libs.junit.launcher
 }

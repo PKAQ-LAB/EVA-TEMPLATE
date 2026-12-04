@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:base"
+  ],
+  "packageRules": [
+    {
+      "description": "EVA 版本由私服发布流程同步",
+      "matchPackageNames": ["org.pkaq:eva-web-auth-session", "org.pkaq:eva-web-auth-jwt", "org.pkaq:eva-web-sys-service"],
+      "enabled": false
+    }
   ]
 }
