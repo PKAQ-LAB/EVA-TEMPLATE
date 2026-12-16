@@ -45,16 +45,26 @@ configurations.configureEach {
 
 dependencies {
     implementation(authProvider == 'jwt' ? libs.eva.auth.jwt : libs.eva.auth.session)
-    implementation libs.eva.system,
+    // 系统管理内部的实现依赖不会传给业务代码，显式提供 CRUD 基类与业务日志注解。
+    implementation libs.eva.sys,
+                   libs.eva.web.mybatis,
+                   libs.eva.log,
                    libs.spring.actuator,
                    libs.springdoc,
                    libs.knife4j.ui,
                    libs.prometheus,
                    libs.flyway.postgresql
-    runtimeOnly libs.postgresql
+    // 头像和文件上传使用默认存储实现。
+    runtimeOnly libs.eva.file, libs.postgresql
     if (project.hasProperty('dev')) {
         runtimeOnly libs.spring.devtools
     }
     testImplementation libs.spring.test
     testRuntimeOnly libs.junit.launcher
+}
+
+// 内网离线包沿用当前认证选择，独立于标准启动包。
+def offlineScript = rootProject.file('gradle/offline.gradle')
+if (offlineScript.isFile()) {
+    apply from: offlineScript
 }

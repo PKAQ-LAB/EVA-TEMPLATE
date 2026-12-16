@@ -39,9 +39,17 @@ subprojects {
         }
     }
 
+    // EVA 的注解处理器只参与框架自身编译，业务模型和转换器单独处理。
+    dependencies {
+        compileOnly libs.lombok
+        annotationProcessor libs.lombok, libs.mapstruct.processor
+        implementation libs.mapstruct
+    }
+
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.compilerArgs.add('-parameters')
+        options.compilerArgs += ['-parameters', '-Amapstruct.defaultComponentModel=spring',
+                                 '-Amapstruct.suppressGeneratorTimestamp=true']
     }
     tasks.withType(Javadoc).configureEach {
         options.encoding = 'UTF-8'

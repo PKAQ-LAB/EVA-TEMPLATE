@@ -1,5 +1,7 @@
 [versions]
-eva = "1.2.0.1"
+eva = "1.2.0.2"
+lombok = "1.18.48"
+mapstruct = "1.6.3"
 spring-dependency-management = "1.1.7"
 spring-boot = "4.2.0"
 springdoc = "3.2.1"
@@ -8,9 +10,15 @@ knife4j = "4.5.0"
 prometheus = "1.18.0"
 
 [libraries]
-eva-auth-session = { module = "org.pkaq:eva-web-auth-session", version.ref = "eva" }
-eva-auth-jwt = { module = "org.pkaq:eva-web-auth-jwt", version.ref = "eva" }
-eva-system = { module = "org.pkaq:eva-web-sys-service", version.ref = "eva" }
+eva-auth-session = { module = "org.pkaq:eva-auth-session", version.ref = "eva" }
+eva-auth-jwt = { module = "org.pkaq:eva-auth-jwt", version.ref = "eva" }
+eva-sys = { module = "org.pkaq:eva-sys", version.ref = "eva" }
+eva-web-mybatis = { module = "org.pkaq:eva-web-mybatis", version.ref = "eva" }
+eva-log = { module = "org.pkaq:eva-log", version.ref = "eva" }
+eva-file = { module = "org.pkaq:eva-file", version.ref = "eva" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 spring-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
